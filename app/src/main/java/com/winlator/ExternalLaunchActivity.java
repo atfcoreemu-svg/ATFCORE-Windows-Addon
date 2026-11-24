@@ -86,7 +86,8 @@ public class ExternalLaunchActivity extends Activity {
     // OpenGL through Zink (Mesa): Gladio crashed the add-on in glGetCompressedTexImage when Wine
     // set up OpenGL (Ren'Py, and DirectDraw games such as KiriKiri visual novels).
     private void useDeviceDriver(Container container) {
-        if (!DEFAULT_CONTAINER_NAME.equals(container.getName()) || container.getExtra("atfcoreDriver").equals("2")) return;
+        // Whatever container ATFCORE ends up using (Winlator's own first screen may have made one).
+        if (container.getExtra("atfcoreDriver").equals("2")) return;
         String device = deviceDriver();
         if (!device.equals(container.getGraphicsDriver())) container.setGraphicsDriver(device);
         container.putExtra("atfcoreDriver", "2");
