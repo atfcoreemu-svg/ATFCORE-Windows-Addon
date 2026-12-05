@@ -42,9 +42,21 @@ public class ExternalLaunchActivity extends Activity {
     public static final String EXTRA_ERROR = "error";
     private static final String DEFAULT_CONTAINER_NAME = "ATFCORE";
 
+    public static final String EXTRA_LANGUAGE = "atfcore_language";
+
+    @Override
+    protected void attachBaseContext(android.content.Context newBase) {
+        super.attachBaseContext(com.winlator.core.LocaleHelper.setSystemLocale(newBase));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Speak ATFCORE's language from here on (this screen included, for its messages).
+        if (com.winlator.core.LocaleHelper.setFromATFCORE(this, getIntent().getStringExtra(EXTRA_LANGUAGE))) {
+            android.content.Context localized = com.winlator.core.LocaleHelper.setSystemLocale(this);
+            getResources().updateConfiguration(localized.getResources().getConfiguration(), getResources().getDisplayMetrics());
+        }
         final String execPath = getIntent().getStringExtra(EXTRA_EXEC_PATH);
         if (execPath == null || !new File(execPath).isFile()) { fail(getString(R.string.atfcore_missing_executable)); return; }
 

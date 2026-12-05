@@ -10,7 +10,28 @@ import androidx.preference.PreferenceManager;
 import java.util.Locale;
 
 public class LocaleHelper {
-    private static final String[] supportedLocales = {"en_US", "pt_BR", "ru_RU"};
+    // Order matches @array/language_entries.
+    private static final String[] supportedLocales = {"en_US", "pt_BR", "ru_RU", "es_ES", "ja_JP", "zh_CN"};
+    // glibc locales present in the rootfs, for Wine's LC_ALL (Spanish has none: English).
+    private static final String[] wineLocales = {"en_US", "pt_BR", "ru_RU", "ja_JP", "zh_CN"};
+
+    /**
+     * ATFCORE passes its language (a BCP 47 tag such as "pt-BR") when it opens a game: the add-on
+     * then uses it too, and keeps it for when it is opened on its own. Unsupported languages keep
+     * the current choice. Returns true when the language changed.
+     */
+    public static boolean setFromATFCORE(Context context, String languageTag) {
+        if (languageTag == null || languageTag.isEmpty()) return false;
+        String language = Locale.forLanguageTag(languageTag).getLanguage();
+        for (int i = 0; i < supportedLocales.length; i++) {
+            if (!supportedLocales[i].startsWith(language + "_")) continue;
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+            if (preferences.getInt("lc_index", -1) == i) return false;
+            preferences.edit().putInt("lc_index", i).commit();
+            return true;
+        }
+        return false;
+    }
 
     public static int getLocaleIndex(Context context) {
         Configuration configuration = context.getResources().getConfiguration();
@@ -39,7 +60,7 @@ public class LocaleHelper {
 
     public static void setEnvVars(EnvVars envVars) {
         Locale locale = Locale.getDefault();
-        for (String name : supportedLocales) {
+        for (String name : wineLocales) {
             if (locale.toString().startsWith(name.substring(0, 2))) {
                 envVars.put("LC_ALL", name+".UTF-8");
                 return;
